@@ -2,7 +2,7 @@ import { clsx } from "clsx";
 import { useEffect, useRef, useState } from "react";
 import type { StartPhaseProps } from "@/types";
 import { Button } from "@/components/ui/Button";
-import { PlayerTagBaseInput } from "@/components/ui/PlayerTagBaseInput";
+import { PlayerTagInput } from "@/components/ui/PlayerTagInput";
 import { PLAYER_TAG_MIN_LENGTH } from "@/lib/validation";
 
 export function StartPhase({
@@ -97,7 +97,7 @@ export function StartPhase({
                 {activePlayerName || "Set Name"}
               </button>
 
-              <PlayerTagBaseInput
+              <PlayerTagInput
                 value={playerTag}
                 onChange={(nextTag) => {
                   setPlayerTag(nextTag);

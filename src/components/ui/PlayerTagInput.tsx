@@ -4,23 +4,23 @@ import {
   normalizePlayerTag,
 } from "@/lib/validation";
 
-interface PlayerTagBaseInputProps {
+interface PlayerTagInputProps {
   value: string;
-  onChange: (normalized: string) => void;
   className?: string;
   inputRef?: React.RefObject<HTMLInputElement | null>;
-  onClick?: (e: React.MouseEvent<HTMLInputElement>) => void;
   disabled?: boolean;
+  onChange: (normalized: string) => void;
+  onClick?: (e: React.MouseEvent<HTMLInputElement>) => void;
 }
 
-export function PlayerTagBaseInput({
+export function PlayerTagInput({
   value,
   onChange,
   className,
   inputRef,
   onClick,
   disabled,
-}: PlayerTagBaseInputProps) {
+}: PlayerTagInputProps) {
   return (
     <input
       type="text"

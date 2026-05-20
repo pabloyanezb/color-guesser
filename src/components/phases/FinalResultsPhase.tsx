@@ -6,7 +6,7 @@ import type { GameRound, PlayerTag } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { ColorSwatch } from "@/components/ui/ColorSwatch";
 import { RollingNumber } from "@/components/ui/RollingNumber";
-import { PlayerTagBaseInput } from "@/components/ui/PlayerTagBaseInput";
+import { PlayerTagInput } from "@/components/ui/PlayerTagInput";
 import { PLAYER_TAG_MIN_LENGTH, PLAYER_TAG_REGEX } from "@/lib/validation";
 import { ROLLING_DURATION, SCORE_CHANGE_DELAY } from "@/lib/constants";
 import { calculateAverageScore, extractRoundScores } from "@/lib/game";
@@ -98,7 +98,7 @@ export function FinalResultsPhase({
               <p className="block text-sm font-bold uppercase tracking-wider mb-2">
                 Save your score?
               </p>
-              <PlayerTagBaseInput
+              <PlayerTagInput
                 value={playerTag}
                 onChange={(normalized) => {
                   setPlayerTag(normalized);
