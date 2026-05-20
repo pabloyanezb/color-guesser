@@ -2,11 +2,8 @@ import { clsx } from "clsx";
 import { useEffect, useRef, useState } from "react";
 import type { StartPhaseProps } from "@/types";
 import { Button } from "@/components/ui/Button";
-import {
-  PLAYER_TAG_MIN_LENGTH,
-  PLAYER_TAG_MAX_LENGTH,
-  normalizePlayerTag,
-} from "@/lib/validation";
+import { PlayerTagBaseInput } from "@/components/ui/PlayerTagBaseInput";
+import { PLAYER_TAG_MIN_LENGTH } from "@/lib/validation";
 
 export function StartPhase({
   onStart,
@@ -100,30 +97,24 @@ export function StartPhase({
                 {activePlayerName || "Set Name"}
               </button>
 
-              <input
-                ref={inputRef}
-                type="text"
+              <PlayerTagBaseInput
                 value={playerTag}
-                onClick={(e) => e.stopPropagation()}
-                onChange={(event) => {
-                  const nextTag = normalizePlayerTag(event.target.value);
+                onChange={(nextTag) => {
                   setPlayerTag(nextTag);
                   if (nextTag.length >= PLAYER_TAG_MIN_LENGTH) {
                     setShowTagError(false);
                   }
                 }}
-                placeholder="NAME"
+                onClick={(e) => e.stopPropagation()}
+                inputRef={inputRef}
                 className={clsx(
                   "bg-transparent text-md font-bold uppercase tracking-widest",
-                  "outline-none underline underline-offset-4 w-full",
+                  "underline underline-offset-4 w-full",
                   "transition-all duration-200 ease-out",
                   isEditingName
                     ? "opacity-100 translate-x-0"
                     : "opacity-0 translate-x-1 pointer-events-none",
                 )}
-                maxLength={PLAYER_TAG_MAX_LENGTH}
-                autoComplete="off"
-                aria-label="Player name"
               />
             </div>
 

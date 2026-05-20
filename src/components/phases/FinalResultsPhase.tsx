@@ -6,12 +6,8 @@ import type { GameRound, PlayerTag } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { ColorSwatch } from "@/components/ui/ColorSwatch";
 import { RollingNumber } from "@/components/ui/RollingNumber";
-import {
-  PLAYER_TAG_MIN_LENGTH,
-  PLAYER_TAG_MAX_LENGTH,
-  PLAYER_TAG_REGEX,
-  normalizePlayerTag,
-} from "@/lib/validation";
+import { PlayerTagBaseInput } from "@/components/ui/PlayerTagBaseInput";
+import { PLAYER_TAG_MIN_LENGTH, PLAYER_TAG_REGEX } from "@/lib/validation";
 import { ROLLING_DURATION, SCORE_CHANGE_DELAY } from "@/lib/constants";
 import { calculateAverageScore, extractRoundScores } from "@/lib/game";
 
@@ -36,6 +32,19 @@ export function FinalResultsPhase({
   const [hasDecidedSave, setHasDecidedSave] = useState(false);
   const [savedScore, setSavedScore] = useState(false);
   const [showTagError, setShowTagError] = useState(false);
+
+  const handleSave = (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const isTagValid = PLAYER_TAG_REGEX.test(playerTag);
+    if (!isTagValid) {
+      setShowTagError(true);
+      return;
+    }
+    onSaveScore?.(playerTag, averageScore, roundScores);
+    setShowTagError(false);
+    setSavedScore(true);
+    setHasDecidedSave(true);
+  };
 
   useEffect(() => {
     const scoreTimer = setTimeout(() => {
@@ -80,36 +89,29 @@ export function FinalResultsPhase({
 
       <div className="h-11">
         {buttonVisible && !hasDecidedSave && (
-          <div className="flex flex-col items-center gap-6 mb-3">
+          <form
+            noValidate
+            onSubmit={handleSave}
+            className="flex flex-col items-center gap-6 mb-3"
+          >
             <div className="w-full max-w-sm mx-auto">
               <p className="block text-sm font-bold uppercase tracking-wider mb-2">
                 Save your score?
               </p>
-              <input
-                id="player-tag"
-                type="text"
+              <PlayerTagBaseInput
                 value={playerTag}
-                onChange={(event) => {
-                  const normalized = normalizePlayerTag(event.target.value);
+                onChange={(normalized) => {
                   setPlayerTag(normalized);
                   if (normalized.length >= PLAYER_TAG_MIN_LENGTH) {
                     setShowTagError(false);
                   }
                 }}
-                placeholder="NAME"
                 className={clsx(
                   "w-full bg-white text-black text-center text-3xl font-black",
                   "uppercase tracking-[0.55em] pl-[0.55em]",
-                  "border-0 border-b-4 outline-none focus:border-black py-2",
-                  {
-                    "border-red-700": showTagError,
-                    "border-black": !showTagError,
-                  },
+                  "border-0 border-b-4 focus:border-black py-2",
+                  showTagError ? "border-red-700" : "border-black",
                 )}
-                minLength={PLAYER_TAG_MIN_LENGTH}
-                maxLength={PLAYER_TAG_MAX_LENGTH}
-                autoComplete="off"
-                aria-label="Player name"
               />
               {showTagError && (
                 <p className="mt-1 text-xs font-bold uppercase tracking-wider text-red-700">
@@ -119,17 +121,7 @@ export function FinalResultsPhase({
             </div>
             <div className="flex justify-center gap-6">
               <Button
-                onClick={() => {
-                  const isTagValid = PLAYER_TAG_REGEX.test(playerTag);
-                  if (!isTagValid) {
-                    setShowTagError(true);
-                    return;
-                  }
-                  onSaveScore?.(playerTag, averageScore, roundScores);
-                  setShowTagError(false);
-                  setSavedScore(true);
-                  setHasDecidedSave(true);
-                }}
+                type="submit"
                 variant="primary"
                 size="sm"
                 disabled={hasDecidedSave}
@@ -137,6 +129,7 @@ export function FinalResultsPhase({
                 ✓
               </Button>
               <Button
+                type="button"
                 onClick={() => {
                   setShowTagError(false);
                   setSavedScore(false);
@@ -149,7 +142,7 @@ export function FinalResultsPhase({
                 ✕
               </Button>
             </div>
-          </div>
+          </form>
         )}
         {buttonVisible && hasDecidedSave && !savedScore && (
           <div className="flex gap-2">
