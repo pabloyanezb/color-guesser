@@ -13,6 +13,7 @@ import {
   normalizePlayerTag,
 } from "@/lib/validation";
 import { ROLLING_DURATION, SCORE_CHANGE_DELAY } from "@/lib/constants";
+import { calculateAverageScore, extractRoundScores } from "@/lib/game";
 
 interface FinalResultsPhaseProps {
   rounds: GameRound[];
@@ -27,8 +28,8 @@ export function FinalResultsPhase({
   onSaveScore,
   initialPlayerTag = "",
 }: FinalResultsPhaseProps) {
-  const averageScore = rounds.reduce((sum, round) => sum + (round.score ?? 0), 0) / rounds.length;
-  const roundScores = rounds.map((round) => round.score ?? 0);
+  const averageScore = calculateAverageScore(rounds);
+  const roundScores = extractRoundScores(rounds);
   const [scoreStr, setScoreStr] = useState("00.0");
   const [buttonVisible, setButtonVisible] = useState(false);
   const [playerTag, setPlayerTag] = useState(initialPlayerTag);

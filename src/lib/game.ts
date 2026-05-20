@@ -1,5 +1,5 @@
 import chroma from "chroma-js";
-import type { HSL } from "@/types";
+import type { HSL, GameRound } from "@/types";
 
 export function hslToHex(hsl: HSL): string {
   return chroma.hsl(hsl.h, hsl.s / 100, hsl.l / 100).hex();
@@ -38,4 +38,23 @@ export function getRotationDelay(
   increment = 60,
 ): number {
   return baseDelay + index * increment;
+}
+
+export function createGameRounds(count: number): GameRound[] {
+  return Array.from({ length: count }, () => ({
+    targetColor: generateRandomColor(),
+  }));
+}
+
+export function generateRandomGuess(): HSL {
+  return { h: Math.floor(Math.random() * 361), s: 50, l: 50 };
+}
+
+export function calculateAverageScore(rounds: GameRound[]): number {
+  if (rounds.length === 0) return 0;
+  return rounds.reduce((sum, round) => sum + (round.score ?? 0), 0) / rounds.length;
+}
+
+export function extractRoundScores(rounds: GameRound[]): number[] {
+  return rounds.map((round) => round.score ?? 0);
 }

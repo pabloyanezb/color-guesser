@@ -2,7 +2,12 @@
 
 import { useState, useCallback } from "react";
 import type { Phase, HSL, GameRound } from "@/types";
-import { generateRandomColor, hslToHex, calculateScore } from "@/lib/game";
+import {
+  createGameRounds,
+  hslToHex,
+  calculateScore,
+  generateRandomGuess,
+} from "@/lib/game";
 import { StartPhase } from "@/components/phases/StartPhase";
 import { MemorizePhase } from "@/components/phases/MemorizePhase";
 import { GuessPhase } from "@/components/phases/GuessPhase";
@@ -23,11 +28,7 @@ export default function Home() {
   const addHighScore = useHighScoresStore((state) => state.addHighScore);
 
   const startGame = useCallback(() => {
-    const newRounds: GameRound[] = [
-      { targetColor: generateRandomColor() },
-      { targetColor: generateRandomColor() },
-      { targetColor: generateRandomColor() },
-    ];
+    const newRounds = createGameRounds(3);
     setRounds(newRounds);
     setCurrentRound(0);
     setAnimKey((k) => k + 1);
@@ -35,7 +36,7 @@ export default function Home() {
   }, []);
 
   const goToGuess = useCallback(() => {
-    setGuess({ h: Math.floor(Math.random() * 361), s: 50, l: 50 });
+    setGuess(generateRandomGuess());
     setAnimKey((k) => k + 1);
     setPhase("guess");
   }, []);
