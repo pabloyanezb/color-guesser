@@ -1,20 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import clsx from "clsx";
 import type { GameRound, PlayerTag } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { ColorSwatch } from "@/components/ui/ColorSwatch";
 import { RollingNumber } from "@/components/ui/RollingNumber";
-import clsx from "clsx";
 import {
   PLAYER_TAG_MIN_LENGTH,
   PLAYER_TAG_MAX_LENGTH,
   PLAYER_TAG_REGEX,
   normalizePlayerTag,
 } from "@/lib/validation";
-
-const ROLLING_DURATION = 1000;
-const SCORE_CHANGE_DELAY = 300;
+import { ROLLING_DURATION, SCORE_CHANGE_DELAY } from "@/lib/constants";
 
 interface FinalResultsPhaseProps {
   rounds: GameRound[];

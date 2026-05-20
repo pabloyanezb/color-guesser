@@ -5,9 +5,7 @@ import type { ResultsPhaseProps } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { ColorSwatch } from "@/components/ui/ColorSwatch";
 import { RollingNumber } from "@/components/ui/RollingNumber";
-
-const ROLLING_DURATION = 1000;
-const SCORE_CHANGE_DELAY = 300;
+import { ROLLING_DURATION, SCORE_CHANGE_DELAY } from "@/lib/constants";
 
 export function ResultsPhase({ round, onContinue }: ResultsPhaseProps) {
   const score = round.score ?? 0;
