@@ -71,18 +71,8 @@ export function FinalResultsPhase({
               color={round.targetColor}
               size="md"
               bordered
-            >
-              <div className="flex w-full h-full">
-                <div
-                  className="flex-1"
-                  style={{ backgroundColor: round.targetColor }}
-                />
-                <div
-                  className="flex-1 border-l-4 border-black"
-                  style={{ backgroundColor: round.guessColor }}
-                />
-              </div>
-            </ColorSwatch>
+              splitColor={round.guessColor}
+            />
           </div>
         ))}
       </div>

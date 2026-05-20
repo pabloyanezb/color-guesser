@@ -67,5 +67,6 @@ export interface ColorSwatchProps {
   size?: "sm" | "md" | "lg";
   bordered?: boolean;
   contrastText?: "auto" | "black" | "white";
+  splitColor?: string;
   children?: React.ReactNode;
 }
