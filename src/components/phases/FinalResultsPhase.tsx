@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import clsx from "clsx";
 import type { GameRound, PlayerTag } from "@/types";
 import { Button } from "@/components/ui/Button";
-import { ColorSwatch } from "@/components/ui/ColorSwatch";
 import { RollingNumber } from "@/components/ui/RollingNumber";
-import { PlayerTagInput } from "@/components/ui/PlayerTagInput";
-import { PLAYER_TAG_MIN_LENGTH, PLAYER_TAG_REGEX } from "@/lib/validation";
+import { ScoreSaver } from "@/components/phases/ScoreSaver";
+import { RoundScoreCard } from "@/components/phases/RoundScoreCard";
+import { PLAYER_TAG_REGEX } from "@/lib/validation";
 import { ROLLING_DURATION, SCORE_CHANGE_DELAY } from "@/lib/constants";
 import { calculateAverageScore, extractRoundScores } from "@/lib/game";
 
@@ -33,8 +32,7 @@ export function FinalResultsPhase({
   const [savedScore, setSavedScore] = useState(false);
   const [showTagError, setShowTagError] = useState(false);
 
-  const handleSave = (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSave = () => {
     const isTagValid = PLAYER_TAG_REGEX.test(playerTag);
     if (!isTagValid) {
       setShowTagError(true);
@@ -43,6 +41,12 @@ export function FinalResultsPhase({
     onSaveScore?.(playerTag, averageScore, roundScores);
     setShowTagError(false);
     setSavedScore(true);
+    setHasDecidedSave(true);
+  };
+
+  const handleSkip = () => {
+    setShowTagError(false);
+    setSavedScore(false);
     setHasDecidedSave(true);
   };
 
@@ -75,74 +79,29 @@ export function FinalResultsPhase({
 
       <div className="flex flex-wrap gap-4 justify-center mb-6">
         {rounds.map((round, index) => (
-          <div key={index} className="flex flex-col items-center gap-2">
-            <span className="text-lg font-bold">{index + 1}/3 - {round.score?.toFixed(1) ?? "0.0"}</span>
-            <ColorSwatch
-              color={round.targetColor}
-              size="md"
-              bordered
-              splitColor={round.guessColor}
-            />
-          </div>
+          <RoundScoreCard
+            key={index}
+            round={round}
+            index={index}
+          />
         ))}
       </div>
 
       <div className="h-11">
         {buttonVisible && !hasDecidedSave && (
-          <form
-            noValidate
-            onSubmit={handleSave}
-            className="flex flex-col items-center gap-6 mb-3"
-          >
-            <div className="w-full max-w-sm mx-auto">
-              <p className="block text-sm font-bold uppercase tracking-wider mb-2">
-                Save your score?
-              </p>
-              <PlayerTagInput
-                value={playerTag}
-                onChange={(normalized) => {
-                  setPlayerTag(normalized);
-                  if (normalized.length >= PLAYER_TAG_MIN_LENGTH) {
-                    setShowTagError(false);
-                  }
-                }}
-                className={clsx(
-                  "w-full bg-white text-black text-center text-3xl font-black",
-                  "uppercase tracking-[0.55em] pl-[0.55em]",
-                  "border-0 border-b-4 focus:border-black py-2",
-                  showTagError ? "border-red-700" : "border-black",
-                )}
-              />
-              {showTagError && (
-                <p className="mt-1 text-xs font-bold uppercase tracking-wider text-red-700">
-                  Name required (3-4 letters or numbers)
-                </p>
-              )}
-            </div>
-            <div className="flex justify-center gap-6">
-              <Button
-                type="submit"
-                variant="primary"
-                size="sm"
-                disabled={hasDecidedSave}
-              >
-                ✓
-              </Button>
-              <Button
-                type="button"
-                onClick={() => {
-                  setShowTagError(false);
-                  setSavedScore(false);
-                  setHasDecidedSave(true);
-                }}
-                variant="primary"
-                size="sm"
-                disabled={hasDecidedSave}
-              >
-                ✕
-              </Button>
-            </div>
-          </form>
+          <ScoreSaver
+            playerTag={playerTag}
+            onPlayerTagChange={(normalized) => {
+              setPlayerTag(normalized);
+              if (normalized.length >= 3) {
+                setShowTagError(false);
+              }
+            }}
+            onSave={handleSave}
+            onSkip={handleSkip}
+            showError={showTagError}
+            disabled={hasDecidedSave}
+          />
         )}
         {buttonVisible && hasDecidedSave && !savedScore && (
           <div className="flex gap-2">

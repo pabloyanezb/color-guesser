@@ -4,6 +4,7 @@ import { clsx } from "clsx";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { PlayerTagInput } from "@/components/ui/PlayerTagInput";
+import { FieldError } from "@/components/ui/FieldError";
 import { PLAYER_TAG_MIN_LENGTH } from "@/lib/validation";
 
 interface PlayerNameEditorProps {
@@ -115,17 +116,7 @@ export function PlayerNameEditor({
         </div>
       </div>
 
-      <p
-        className={clsx(
-          "text-xs font-bold uppercase tracking-wider text-red-700",
-          "transition-all duration-200 ease-out",
-          showTagError
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 -translate-y-1 h-0 overflow-hidden",
-        )}
-      >
-        Name required (3-4 letters or numbers)
-      </p>
+      <FieldError show={showTagError} />
     </form>
   );
 }
