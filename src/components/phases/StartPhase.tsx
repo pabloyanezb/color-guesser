@@ -2,9 +2,11 @@ import { clsx } from "clsx";
 import { useEffect, useRef, useState } from "react";
 import type { StartPhaseProps } from "@/types";
 import { Button } from "@/components/ui/Button";
-
-const PLAYER_TAG_MIN_LENGTH = 3;
-const PLAYER_TAG_MAX_LENGTH = 4;
+import {
+  PLAYER_TAG_MIN_LENGTH,
+  PLAYER_TAG_MAX_LENGTH,
+  normalizePlayerTag,
+} from "@/lib/validation";
 
 export function StartPhase({
   onStart,
@@ -104,10 +106,7 @@ export function StartPhase({
                 value={playerTag}
                 onClick={(e) => e.stopPropagation()}
                 onChange={(event) => {
-                  const nextTag = event.target.value
-                    .toUpperCase()
-                    .replace(/[^A-Z0-9]/g, "")
-                    .slice(0, PLAYER_TAG_MAX_LENGTH);
+                  const nextTag = normalizePlayerTag(event.target.value);
                   setPlayerTag(nextTag);
                   if (nextTag.length >= PLAYER_TAG_MIN_LENGTH) {
                     setShowTagError(false);

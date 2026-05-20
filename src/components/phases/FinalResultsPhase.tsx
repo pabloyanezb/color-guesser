@@ -6,12 +6,15 @@ import { Button } from "@/components/ui/Button";
 import { ColorSwatch } from "@/components/ui/ColorSwatch";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import clsx from "clsx";
+import {
+  PLAYER_TAG_MIN_LENGTH,
+  PLAYER_TAG_MAX_LENGTH,
+  PLAYER_TAG_REGEX,
+  normalizePlayerTag,
+} from "@/lib/validation";
 
 const ROLLING_DURATION = 1000;
 const SCORE_CHANGE_DELAY = 300;
-const PLAYER_TAG_MIN_LENGTH = 3;
-const PLAYER_TAG_MAX_LENGTH = 4;
-const PLAYER_TAG_REGEX = /^[A-Z0-9]{3,4}$/;
 
 interface FinalResultsPhaseProps {
   rounds: GameRound[];
@@ -98,10 +101,7 @@ export function FinalResultsPhase({
                 type="text"
                 value={playerTag}
                 onChange={(event) => {
-                  const normalized = event.target.value
-                    .toUpperCase()
-                    .replace(/[^A-Z0-9]/g, "")
-                    .slice(0, PLAYER_TAG_MAX_LENGTH);
+                  const normalized = normalizePlayerTag(event.target.value);
                   setPlayerTag(normalized);
                   if (normalized.length >= PLAYER_TAG_MIN_LENGTH) {
                     setShowTagError(false);
