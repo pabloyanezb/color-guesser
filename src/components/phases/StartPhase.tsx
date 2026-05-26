@@ -1,6 +1,6 @@
 import type { StartPhaseProps } from "@/types";
 import { Button } from "@/components/ui/Button";
-import { PlayerNameEditor } from "@/components/phases/PlayerNameEditor";
+import { PlayerNameField } from "@/components/phases/PlayerNameField";
 
 export function StartPhase({
   onStart,
@@ -35,7 +35,7 @@ export function StartPhase({
             PLAY
           </Button>
         </div>
-        <PlayerNameEditor
+        <PlayerNameField
           activePlayerName={activePlayerName}
           onChangePlayerName={onChangePlayerName}
         />

@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import type { GameRound, PlayerTag } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { RollingNumber } from "@/components/ui/RollingNumber";
-import { ScoreSaver } from "@/components/phases/ScoreSaver";
+import { SaveScoreForm } from "@/components/phases/SaveScoreForm";
 import { RoundScoreCard } from "@/components/phases/RoundScoreCard";
-import { PLAYER_TAG_REGEX } from "@/lib/validation";
+import { getPlayerTagError } from "@/lib/validation";
 import { ROLLING_DURATION, SCORE_CHANGE_DELAY } from "@/lib/constants";
 import { calculateAverageScore, extractRoundScores } from "@/lib/game";
 
@@ -30,22 +30,21 @@ export function FinalResultsPhase({
   const [playerTag, setPlayerTag] = useState(initialPlayerTag);
   const [hasDecidedSave, setHasDecidedSave] = useState(false);
   const [savedScore, setSavedScore] = useState(false);
-  const [showTagError, setShowTagError] = useState(false);
+  const [hasAttemptedSave, setHasAttemptedSave] = useState(false);
+
+  const tagError = getPlayerTagError(playerTag);
+  const shouldShowTagError = hasAttemptedSave && !!tagError;
 
   const handleSave = () => {
-    const isTagValid = PLAYER_TAG_REGEX.test(playerTag);
-    if (!isTagValid) {
-      setShowTagError(true);
-      return;
-    }
+    setHasAttemptedSave(true);
+    if (tagError) return;
     onSaveScore?.(playerTag, averageScore, roundScores);
-    setShowTagError(false);
     setSavedScore(true);
     setHasDecidedSave(true);
   };
 
   const handleSkip = () => {
-    setShowTagError(false);
+    setHasAttemptedSave(false);
     setSavedScore(false);
     setHasDecidedSave(true);
   };
@@ -89,17 +88,12 @@ export function FinalResultsPhase({
 
       <div className="h-11">
         {buttonVisible && !hasDecidedSave && (
-          <ScoreSaver
+          <SaveScoreForm
             playerTag={playerTag}
-            onPlayerTagChange={(normalized) => {
-              setPlayerTag(normalized);
-              if (normalized.length >= 3) {
-                setShowTagError(false);
-              }
-            }}
+            onPlayerTagChange={setPlayerTag}
             onSave={handleSave}
             onSkip={handleSkip}
-            showError={showTagError}
+            showError={shouldShowTagError}
             disabled={hasDecidedSave}
           />
         )}

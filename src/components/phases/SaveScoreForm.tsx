@@ -2,10 +2,11 @@
 
 import { clsx } from "clsx";
 import { Button } from "@/components/ui/Button";
-import { PlayerTagInput } from "@/components/ui/PlayerTagInput";
-import { FieldError } from "@/components/ui/FieldError";
+import { TextInput } from "@/components/ui/TextInput";
+import { Form } from "@/components/ui/Form";
+import { PLAYER_TAG_MAX_LENGTH, normalizePlayerTag } from "@/lib/validation";
 
-interface ScoreSaverProps {
+interface SaveScoreFormProps {
   playerTag: string;
   onPlayerTagChange: (tag: string) => void;
   onSave: () => void;
@@ -14,32 +15,29 @@ interface ScoreSaverProps {
   disabled?: boolean;
 }
 
-export function ScoreSaver({
+export function SaveScoreForm({
   playerTag,
   onPlayerTagChange,
   onSave,
   onSkip,
   showError,
   disabled,
-}: ScoreSaverProps) {
+}: SaveScoreFormProps) {
   return (
-    <form
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        onSave();
-      }}
+    <Form
+      onSubmit={onSave}
+      showError={showError}
       className="flex flex-col items-center gap-6 mb-3"
     >
       <div className="w-full max-w-sm mx-auto">
         <p className="block text-sm font-bold uppercase tracking-wider mb-2">
           Save your score?
         </p>
-        <PlayerTagInput
+        <TextInput
           value={playerTag}
-          onChange={(normalized) => {
-            onPlayerTagChange(normalized);
-          }}
+          onChange={onPlayerTagChange}
+          transform={normalizePlayerTag}
+          maxLength={PLAYER_TAG_MAX_LENGTH}
           className={clsx(
             "w-full bg-white text-black text-center text-3xl font-black",
             "uppercase tracking-[0.55em] pl-[0.55em]",
@@ -47,7 +45,6 @@ export function ScoreSaver({
             showError ? "border-red-700" : "border-black",
           )}
         />
-        <FieldError show={showError} className="mt-1" />
       </div>
       <div className="flex justify-center gap-6">
         <Button
@@ -68,6 +65,6 @@ export function ScoreSaver({
           ✕
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }

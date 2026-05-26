@@ -3,55 +3,64 @@
 import { clsx } from "clsx";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { PlayerTagInput } from "@/components/ui/PlayerTagInput";
-import { FieldError } from "@/components/ui/FieldError";
-import { PLAYER_TAG_MIN_LENGTH } from "@/lib/validation";
+import { TextInput } from "@/components/ui/TextInput";
+import { Form } from "@/components/ui/Form";
+import {
+  PLAYER_TAG_MAX_LENGTH,
+  PLAYER_TAG_MIN_LENGTH,
+  getPlayerTagError,
+  normalizePlayerTag,
+} from "@/lib/validation";
 
-interface PlayerNameEditorProps {
+interface PlayerNameFieldProps {
   activePlayerName: string;
   onChangePlayerName?: (name: string) => void;
 }
 
-export function PlayerNameEditor({
+export function PlayerNameField({
   activePlayerName,
   onChangePlayerName,
-}: PlayerNameEditorProps) {
+}: PlayerNameFieldProps) {
   const [isEditingName, setIsEditingName] = useState(false);
-  const [playerTag, setPlayerTag] = useState(activePlayerName);
-  const [showTagError, setShowTagError] = useState(false);
-  const canConfirm = playerTag.length >= PLAYER_TAG_MIN_LENGTH;
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const [nameDraft, setNameDraft] = useState(activePlayerName);
+
+  const tagError = getPlayerTagError(nameDraft);
+  const [hasSubmitted, setHasSubmitted] = useState(false);
+  const shouldShowError = hasSubmitted && !!tagError;
+
+  const canConfirm = nameDraft.length >= PLAYER_TAG_MIN_LENGTH;
 
   useEffect(() => {
     if (isEditingName) {
       inputRef.current?.focus();
-      inputRef.current?.setSelectionRange(playerTag.length, playerTag.length);
+      inputRef.current?.setSelectionRange(nameDraft.length, nameDraft.length);
     }
-  }, [isEditingName, playerTag]);
+  }, [isEditingName, nameDraft]);
 
   const handleStartEditing = () => {
     if (isEditingName) return;
-    setPlayerTag(activePlayerName);
-    setShowTagError(false);
+    setNameDraft(activePlayerName);
+    setHasSubmitted(false);
     setIsEditingName(true);
   };
 
+  const handleSubmit = () => {
+    if (!isEditingName) return;
+    setHasSubmitted(true);
+    if (tagError) return;
+    onChangePlayerName?.(nameDraft);
+    setIsEditingName(false);
+    setHasSubmitted(false);
+  };
+
   return (
-    <form
+    <Form
+      onSubmit={handleSubmit}
+      error={tagError}
+      showError={shouldShowError}
       className="fade-in flex flex-col items-end"
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (!isEditingName) {
-          return;
-        }
-        if (playerTag.length < PLAYER_TAG_MIN_LENGTH) {
-          setShowTagError(true);
-          return;
-        }
-        onChangePlayerName?.(playerTag);
-        setIsEditingName(false);
-      }}
     >
       <div
         onClick={handleStartEditing}
@@ -76,16 +85,13 @@ export function PlayerNameEditor({
             {activePlayerName || "Set Name"}
           </button>
 
-          <PlayerTagInput
-            value={playerTag}
-            onChange={(nextTag) => {
-              setPlayerTag(nextTag);
-              if (nextTag.length >= PLAYER_TAG_MIN_LENGTH) {
-                setShowTagError(false);
-              }
-            }}
+          <TextInput
+            value={nameDraft}
+            onChange={setNameDraft}
+            transform={normalizePlayerTag}
+            maxLength={PLAYER_TAG_MAX_LENGTH}
             onClick={(e) => e.stopPropagation()}
-            inputRef={inputRef}
+            ref={inputRef}
             className={clsx(
               "bg-transparent text-md font-bold uppercase tracking-widest",
               "underline underline-offset-4 w-full",
@@ -115,8 +121,6 @@ export function PlayerNameEditor({
           </Button>
         </div>
       </div>
-
-      <FieldError show={showTagError} />
-    </form>
+    </Form>
   );
 }
