@@ -58,57 +58,37 @@ export function PlayerNameField({
   return (
     <Form
       onSubmit={handleSubmit}
-      error={tagError}
-      showError={shouldShowError}
       className="fade-in flex flex-col items-end"
     >
       <div
-        onClick={handleStartEditing}
-        className={clsx(
-          "flex items-center whitespace-pre-wrap transition-all duration-200 ease-out",
-          !isEditingName && "cursor-pointer hover:text-zinc-600",
-        )}
+        className={clsx("flex items-baseline", !isEditingName && "cursor-pointer")}
+        onClick={!isEditingName ? handleStartEditing : undefined}
       >
-        <span className="text-md font-bold uppercase tracking-widest underline underline-offset-4 py-2">Player: </span>
-
-        <div className="relative w-12">
-          <button
-            type="button"
-            className={clsx(
-              "absolute inset-0 text-left text-md font-bold uppercase tracking-widest cursor-pointer",
-              "underline underline-offset-4 transition-all duration-200 ease-out",
-              isEditingName
-                ? "opacity-0 -translate-x-1 pointer-events-none"
-                : "opacity-100 translate-x-0",
-            )}
-          >
-            {activePlayerName || "Set Name"}
-          </button>
-
-          <TextInput
-            value={nameDraft}
-            onChange={setNameDraft}
-            transform={normalizePlayerTag}
-            maxLength={PLAYER_TAG_MAX_LENGTH}
-            onClick={(e) => e.stopPropagation()}
-            ref={inputRef}
-            className={clsx(
-              "bg-transparent text-md font-bold uppercase tracking-widest",
-              "underline underline-offset-4 w-full",
-              "transition-all duration-200 ease-out",
-              isEditingName
-                ? "opacity-100 translate-x-0"
-                : "opacity-0 translate-x-1 pointer-events-none",
-            )}
-          />
-        </div>
+        <TextInput
+          prefix="Player: "
+          value={isEditingName ? nameDraft : activePlayerName}
+          onChange={setNameDraft}
+          transform={normalizePlayerTag}
+          maxLength={PLAYER_TAG_MAX_LENGTH}
+          showError={shouldShowError}
+          error={tagError}
+          inputRef={inputRef}
+          className="w-min"
+          innerClassName="py-2"
+          inputClassName={clsx(
+            "bg-transparent text-md font-bold uppercase tracking-widest underline underline-offset-4 w-[5ch] border-0 p-0",
+            !isEditingName && "cursor-pointer",
+          )}
+          readOnly={!isEditingName}
+        />
 
         <div
+          onClick={(e) => e.stopPropagation()}
           className={clsx(
             "overflow-hidden transition-all duration-200 ease-out",
             isEditingName && canConfirm
-              ? "ml-2 w-7 opacity-100 translate-x-0"
-              : "ml-0 w-0 opacity-0 translate-x-2",
+              ? "ml-2 w-7 opacity-100"
+              : "ml-0 w-0 opacity-0",
           )}
         >
           <Button

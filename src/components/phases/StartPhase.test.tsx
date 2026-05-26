@@ -35,8 +35,8 @@ describe("StartPhase", () => {
 
   it("shows current player tag when provided", () => {
     render(<StartPhase onStart={jest.fn()} activePlayerName="PAB" />);
-    expect(screen.getByText("Player:")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "PAB" })).toBeInTheDocument();
+    expect(screen.getByText(/Player:/)).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveValue("PAB");
   });
 
   it("allows editing and saving player tag", () => {
@@ -49,7 +49,7 @@ describe("StartPhase", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "PAB" }));
+    fireEvent.click(screen.getByRole("textbox"));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "xyz1" } });
     fireEvent.click(screen.getByText("✓"));
 
@@ -65,7 +65,7 @@ describe("StartPhase", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "PAB" }));
+    fireEvent.click(screen.getByRole("textbox"));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "AB" } });
     expect(screen.getByText("✓")).toBeInTheDocument();
     fireEvent.submit(screen.getByRole("textbox").closest("form") as HTMLFormElement);
@@ -82,7 +82,7 @@ describe("StartPhase", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "PAB" }));
+    fireEvent.click(screen.getByRole("textbox"));
     expect(screen.getByRole("textbox")).toHaveValue("PAB");
   });
 });
