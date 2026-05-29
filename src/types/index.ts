@@ -6,20 +6,6 @@ export interface HSL {
   l: number;
 }
 
-export interface ColorResult {
-  original: string;
-  guess: string;
-  score: number;
-}
-
-export interface GameConfig {
-  rotationCount: number;
-  rotationBaseDelay: number;
-  rotationIncrement: number;
-  targetDisplayTime: number;
-  memorizeTime: number;
-}
-
 export interface GameRound {
   targetColor: string;
   guessColor?: string;
@@ -27,11 +13,6 @@ export interface GameRound {
 }
 
 export type PlayerTag = string;
-
-export interface GameState {
-  rounds: GameRound[];
-  currentRound: number;
-}
 
 export interface StartPhaseProps {
   onStart: () => void;
@@ -60,6 +41,13 @@ export interface ResultsPhaseProps {
 export interface FinalResultsPhaseProps {
   rounds: GameRound[];
   onPlayAgain: () => void;
+  onSaveScore?: (playerTag: PlayerTag, finalScore: number, roundScores: number[]) => void;
+  initialPlayerTag?: string;
+}
+
+export interface HighScoresPhaseProps {
+  buttonLabel?: string;
+  onButtonClick?: () => void;
 }
 
 export interface ColorSwatchProps {

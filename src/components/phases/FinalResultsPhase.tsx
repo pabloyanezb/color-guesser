@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { GameRound, PlayerTag } from "@/types";
+import type { FinalResultsPhaseProps } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import { SaveScoreForm } from "@/components/phases/shared/SaveScoreForm";
@@ -11,13 +11,6 @@ import { useDelayedVisibility } from "@/hooks/useDelayedVisibility";
 import { ROLLING_DURATION } from "@/lib/constants";
 import { calculateAverageScore, extractRoundScores } from "@/lib/scoring";
 import { getPlayerTagError } from "@/lib/validation";
-
-interface FinalResultsPhaseProps {
-  rounds: GameRound[];
-  onPlayAgain: () => void;
-  onSaveScore?: (playerTag: PlayerTag, finalScore: number, roundScores: number[]) => void;
-  initialPlayerTag?: string;
-}
 
 export function FinalResultsPhase({
   rounds,
