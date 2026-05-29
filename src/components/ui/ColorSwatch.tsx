@@ -19,6 +19,7 @@ export function ColorSwatch({
   size = "md",
   bordered = false,
   contrastText = "auto",
+  splitColor,
   children,
 }: ColorSwatchProps) {
   const textColor = contrastText === "auto"
@@ -36,7 +37,14 @@ export function ColorSwatch({
       )}
       style={{ backgroundColor: color }}
     >
-      {children}
+      {splitColor ? (
+        <div className="flex w-full h-full">
+          <div className="flex-1" style={{ backgroundColor: color }} />
+          <div className="flex-1 border-l-4 border-black" style={{ backgroundColor: splitColor }} />
+        </div>
+      ) : children ? (
+        children
+      ) : null}
     </div>
   );
 }

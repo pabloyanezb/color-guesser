@@ -1,32 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import type { ResultsPhaseProps } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { ColorSwatch } from "@/components/ui/ColorSwatch";
 import { RollingNumber } from "@/components/ui/RollingNumber";
-
-const ROLLING_DURATION = 1000;
-const SCORE_CHANGE_DELAY = 300;
+import { ROLLING_DURATION } from "@/lib/constants";
+import { useDelayedScore } from "@/hooks/useDelayedScore";
+import { useDelayedVisibility } from "@/hooks/useDelayedVisibility";
 
 export function ResultsPhase({ round, onContinue }: ResultsPhaseProps) {
   const score = round.score ?? 0;
-  const [scoreStr, setScoreStr] = useState("00.0");
-  const [buttonVisible, setButtonVisible] = useState(false);
-
-  useEffect(() => {
-    const scoreTimer = setTimeout(() => {
-      setScoreStr(score.toFixed(1));
-    }, SCORE_CHANGE_DELAY);
-    return () => clearTimeout(scoreTimer);
-  }, [score]);
-
-  useEffect(() => {
-    const buttonTimer = setTimeout(() => {
-      setButtonVisible(true);
-    }, ROLLING_DURATION + SCORE_CHANGE_DELAY);
-    return () => clearTimeout(buttonTimer);
-  }, []);
+  const scoreStr = useDelayedScore(score);
+  const buttonVisible = useDelayedVisibility();
 
   return (
     <div className="flex flex-col gap-8 w-full">
@@ -46,18 +31,8 @@ export function ResultsPhase({ round, onContinue }: ResultsPhaseProps) {
           color={round.targetColor}
           size="lg"
           bordered
-        >
-          <div className="flex w-full h-full">
-            <div
-              className="flex-1"
-              style={{ backgroundColor: round.targetColor }}
-            />
-            <div
-              className="flex-1 border-l-4 border-black"
-              style={{ backgroundColor: round.guessColor }}
-            />
-          </div>
-        </ColorSwatch>
+          splitColor={round.guessColor}
+        />
       </div>
 
       <div className="h-11">

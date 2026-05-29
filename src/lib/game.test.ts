@@ -1,4 +1,15 @@
-import { hslToHex, generateRandomHSL, calculateScore, generateRandomColor, generateColorSequence, getRotationDelay } from "@/lib/game";
+import {
+  hslToHex,
+  generateRandomHSL,
+  calculateScore,
+  generateRandomColor,
+  generateColorSequence,
+  getRotationDelay,
+  createGameRounds,
+  generateRandomGuess,
+  calculateAverageScore,
+  extractRoundScores,
+} from "@/lib/game";
 
 describe("game utils", () => {
   describe("hslToHex", () => {
@@ -73,6 +84,70 @@ describe("game utils", () => {
     it("returns 100 for identical colors", () => {
       const score = calculateScore("#ff0000", "#ff0000");
       expect(score).toBe(100);
+    });
+  });
+
+  describe("createGameRounds", () => {
+    it("creates the requested number of rounds", () => {
+      const rounds = createGameRounds(3);
+      expect(rounds).toHaveLength(3);
+    });
+
+    it("each round has a targetColor", () => {
+      const rounds = createGameRounds(2);
+      rounds.forEach((round) => {
+        expect(round.targetColor).toMatch(/^#[0-9a-f]{6}$/);
+      });
+    });
+  });
+
+  describe("generateRandomGuess", () => {
+    it("generates valid HSL guess values", () => {
+      const result = generateRandomGuess();
+      expect(result.h).toBeGreaterThanOrEqual(0);
+      expect(result.h).toBeLessThanOrEqual(360);
+      expect(result.s).toBe(50);
+      expect(result.l).toBe(50);
+    });
+  });
+
+  describe("calculateAverageScore", () => {
+    it("returns 0 for empty rounds", () => {
+      expect(calculateAverageScore([])).toBe(0);
+    });
+
+    it("averages round scores", () => {
+      const rounds = [
+        { targetColor: "#000", score: 80 },
+        { targetColor: "#111", score: 90 },
+      ];
+      expect(calculateAverageScore(rounds)).toBe(85);
+    });
+
+    it("handles undefined scores as 0", () => {
+      const rounds = [
+        { targetColor: "#000", score: 80 },
+        { targetColor: "#111" },
+      ];
+      expect(calculateAverageScore(rounds)).toBe(40);
+    });
+  });
+
+  describe("extractRoundScores", () => {
+    it("extracts scores from rounds", () => {
+      const rounds = [
+        { targetColor: "#000", score: 80 },
+        { targetColor: "#111", score: 90 },
+      ];
+      expect(extractRoundScores(rounds)).toEqual([80, 90]);
+    });
+
+    it("handles undefined scores as 0", () => {
+      const rounds = [
+        { targetColor: "#000", score: 80 },
+        { targetColor: "#111" },
+      ];
+      expect(extractRoundScores(rounds)).toEqual([80, 0]);
     });
   });
 });
