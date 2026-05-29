@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/Button";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import { SaveScoreForm } from "@/components/phases/shared/SaveScoreForm";
 import { RoundScoreCard } from "@/components/phases/shared/RoundScoreCard";
-import { getPlayerTagError } from "@/lib/validation";
 import { useDelayedScore } from "@/hooks/useDelayedScore";
 import { useDelayedVisibility } from "@/hooks/useDelayedVisibility";
 import { ROLLING_DURATION } from "@/lib/constants";
-import { calculateAverageScore, extractRoundScores } from "@/lib/game";
+import { calculateAverageScore, extractRoundScores } from "@/lib/scoring";
+import { getPlayerTagError } from "@/lib/validation";
 
 interface FinalResultsPhaseProps {
   rounds: GameRound[];

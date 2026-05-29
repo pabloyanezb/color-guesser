@@ -1,8 +1,8 @@
-import { hslToHex } from "@/lib/game";
 import type { GuessPhaseProps } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { HSLSliders } from "@/components/ui/HSLSliders";
 import { ColorSwatch } from "@/components/ui/ColorSwatch";
+import { hslToHex } from "@/lib/color";
 
 export function GuessPhase({
   hsl,
