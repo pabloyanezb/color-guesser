@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { GameRound, PlayerTag } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import { SaveScoreForm } from "@/components/phases/SaveScoreForm";
 import { RoundScoreCard } from "@/components/phases/RoundScoreCard";
 import { getPlayerTagError } from "@/lib/validation";
-import { ROLLING_DURATION, SCORE_CHANGE_DELAY } from "@/lib/constants";
+import { useDelayedScore } from "@/hooks/useDelayedScore";
+import { useDelayedVisibility } from "@/hooks/useDelayedVisibility";
+import { ROLLING_DURATION } from "@/lib/constants";
 import { calculateAverageScore, extractRoundScores } from "@/lib/game";
 
 interface FinalResultsPhaseProps {
@@ -25,8 +27,8 @@ export function FinalResultsPhase({
 }: FinalResultsPhaseProps) {
   const averageScore = calculateAverageScore(rounds);
   const roundScores = extractRoundScores(rounds);
-  const [scoreStr, setScoreStr] = useState("00.0");
-  const [buttonVisible, setButtonVisible] = useState(false);
+  const scoreStr = useDelayedScore(averageScore);
+  const buttonVisible = useDelayedVisibility();
   const [playerTag, setPlayerTag] = useState(initialPlayerTag);
   const [hasDecidedSave, setHasDecidedSave] = useState(false);
   const [savedScore, setSavedScore] = useState(false);
@@ -48,20 +50,6 @@ export function FinalResultsPhase({
     setSavedScore(false);
     setHasDecidedSave(true);
   };
-
-  useEffect(() => {
-    const scoreTimer = setTimeout(() => {
-      setScoreStr(averageScore.toFixed(1));
-    }, SCORE_CHANGE_DELAY);
-    return () => clearTimeout(scoreTimer);
-  }, [averageScore]);
-
-  useEffect(() => {
-    const buttonTimer = setTimeout(() => {
-      setButtonVisible(true);
-    }, ROLLING_DURATION + SCORE_CHANGE_DELAY);
-    return () => clearTimeout(buttonTimer);
-  }, []);
 
   return (
     <div className="flex flex-col gap-8 w-full">

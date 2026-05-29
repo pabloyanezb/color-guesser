@@ -1,30 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import type { ResultsPhaseProps } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { ColorSwatch } from "@/components/ui/ColorSwatch";
 import { RollingNumber } from "@/components/ui/RollingNumber";
-import { ROLLING_DURATION, SCORE_CHANGE_DELAY } from "@/lib/constants";
+import { ROLLING_DURATION } from "@/lib/constants";
+import { useDelayedScore } from "@/hooks/useDelayedScore";
+import { useDelayedVisibility } from "@/hooks/useDelayedVisibility";
 
 export function ResultsPhase({ round, onContinue }: ResultsPhaseProps) {
   const score = round.score ?? 0;
-  const [scoreStr, setScoreStr] = useState("00.0");
-  const [buttonVisible, setButtonVisible] = useState(false);
-
-  useEffect(() => {
-    const scoreTimer = setTimeout(() => {
-      setScoreStr(score.toFixed(1));
-    }, SCORE_CHANGE_DELAY);
-    return () => clearTimeout(scoreTimer);
-  }, [score]);
-
-  useEffect(() => {
-    const buttonTimer = setTimeout(() => {
-      setButtonVisible(true);
-    }, ROLLING_DURATION + SCORE_CHANGE_DELAY);
-    return () => clearTimeout(buttonTimer);
-  }, []);
+  const scoreStr = useDelayedScore(score);
+  const buttonVisible = useDelayedVisibility();
 
   return (
     <div className="flex flex-col gap-8 w-full">
