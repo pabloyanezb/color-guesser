@@ -2,12 +2,8 @@
 
 import { useState, useCallback } from "react";
 import type { Phase, HSL, GameRound } from "@/types";
-import {
-  createGameRounds,
-  hslToHex,
-  calculateScore,
-  generateRandomGuess,
-} from "@/lib/game";
+import { createGameRounds, generateRandomGuess } from "@/lib/game";
+import { hslToHex, calculateScore } from "@/lib/color";
 import { StartPhase } from "@/components/phases/StartPhase";
 import { MemorizePhase } from "@/components/phases/MemorizePhase";
 import { GuessPhase } from "@/components/phases/GuessPhase";
