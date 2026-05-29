@@ -1,6 +1,6 @@
 import type { StartPhaseProps } from "@/types";
 import { Button } from "@/components/ui/Button";
-import { PlayerNameField } from "@/components/phases/PlayerNameField";
+import { PlayerNameField } from "@/components/phases/shared/PlayerNameField";
 
 export function StartPhase({
   onStart,
