@@ -1,12 +1,8 @@
 "use client";
 
+import type { HighScoresPhaseProps } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { useHighScoresStore } from "@/store/highscoresStore";
-
-interface HighScoresPhaseProps {
-  buttonLabel?: string;
-  onButtonClick?: () => void;
-}
 
 export function HighScoresPhase({ buttonLabel, onButtonClick }: HighScoresPhaseProps) {
   const activePlayerName = useHighScoresStore((state) => state.activePlayerName);
