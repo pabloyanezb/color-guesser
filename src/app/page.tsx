@@ -1,9 +1,7 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import type { Phase, HSL, GameRound } from "@/types";
-import { createGameRounds, generateRandomGuess } from "@/lib/game";
-import { hslToHex, calculateScore } from "@/lib/color";
+import { useCallback } from "react";
+import { useGame } from "@/hooks/useGame";
 import { StartPhase } from "@/components/phases/StartPhase";
 import { MemorizePhase } from "@/components/phases/MemorizePhase";
 import { GuessPhase } from "@/components/phases/GuessPhase";
@@ -13,66 +11,11 @@ import { HighScoresPhase } from "@/components/phases/HighScoresPhase";
 import { useHighScoresStore } from "@/store/highscoresStore";
 
 export default function Home() {
-  const [phase, setPhase] = useState<Phase>("start");
-  const [highscoresOrigin, setHighscoresOrigin] = useState<"start" | "final">("start");
-  const [rounds, setRounds] = useState<GameRound[]>([]);
-  const [currentRound, setCurrentRound] = useState(0);
-  const [guess, setGuess] = useState<HSL>({ h: 180, s: 50, l: 50 });
-  const [animKey, setAnimKey] = useState(0);
+  const game = useGame();
+  const { handleViewTopScores } = game;
   const activePlayerName = useHighScoresStore((state) => state.activePlayerName);
   const setActivePlayerName = useHighScoresStore((state) => state.setActivePlayerName);
   const addHighScore = useHighScoresStore((state) => state.addHighScore);
-
-  const startGame = useCallback(() => {
-    const newRounds = createGameRounds(3);
-    setRounds(newRounds);
-    setCurrentRound(0);
-    setAnimKey((k) => k + 1);
-    setPhase("memorize");
-  }, []);
-
-  const goToGuess = useCallback(() => {
-    setGuess(generateRandomGuess());
-    setAnimKey((k) => k + 1);
-    setPhase("guess");
-  }, []);
-
-  const handleSubmit = useCallback(() => {
-    const guessColor = hslToHex(guess);
-    const score = calculateScore(rounds[currentRound].targetColor, guessColor);
-
-    const updatedRounds = [...rounds];
-    updatedRounds[currentRound] = {
-      ...updatedRounds[currentRound],
-      guessColor,
-      score,
-    };
-    setRounds(updatedRounds);
-
-    setAnimKey((k) => k + 1);
-    setPhase("results");
-  }, [guess, rounds, currentRound]);
-
-  const handleContinue = useCallback(() => {
-    if (currentRound < rounds.length - 1) {
-      setCurrentRound((r) => r + 1);
-      setAnimKey((k) => k + 1);
-      setPhase("memorize");
-    } else {
-      setAnimKey((k) => k + 1);
-      setPhase("final");
-    }
-  }, [currentRound, rounds]);
-
-  const handlePlayAgain = useCallback(() => {
-    setPhase("start");
-  }, []);
-
-  const handleViewTopScores = useCallback((from: "start" | "final" = "final") => {
-    setHighscoresOrigin(from);
-    setAnimKey((k) => k + 1);
-    setPhase("highscores");
-  }, []);
 
   const handleSaveScore = useCallback((
     playerTag: string,
@@ -87,54 +30,52 @@ export default function Home() {
     handleViewTopScores("final");
   }, [addHighScore, handleViewTopScores]);
 
-  const currentRoundData = rounds[currentRound];
-
   return (
     <main className="flex flex-col items-center justify-center min-h-screen bg-zinc-50 px-4">
       <div
         className="w-full max-w-2xl"
-        key={animKey}
+        key={game.animKey}
       >
-        {phase === "start" && (
+        {game.phase === "start" && (
           <StartPhase
-            onStart={startGame}
-            onViewHighScores={() => handleViewTopScores("start")}
+            onStart={game.startGame}
+            onViewHighScores={() => game.handleViewTopScores("start")}
             activePlayerName={activePlayerName}
             onChangePlayerName={setActivePlayerName}
           />
         )}
-        {phase === "memorize" && currentRoundData && (
+        {game.phase === "memorize" && game.currentRoundData && (
           <MemorizePhase
-            targetColor={currentRoundData.targetColor}
-            onComplete={goToGuess}
+            targetColor={game.currentRoundData.targetColor}
+            onComplete={game.goToGuess}
           />
         )}
-        {phase === "guess" && (
+        {game.phase === "guess" && (
           <GuessPhase
-            hsl={guess}
-            colorIndex={currentRound}
-            onChange={setGuess}
-            onSubmit={handleSubmit}
+            hsl={game.guess}
+            colorIndex={game.currentRound}
+            onChange={game.setGuess}
+            onSubmit={game.handleSubmit}
           />
         )}
-        {phase === "results" && currentRoundData && (
+        {game.phase === "results" && game.currentRoundData && (
           <ResultsPhase
-            round={currentRoundData}
-            onContinue={handleContinue}
+            round={game.currentRoundData}
+            onContinue={game.handleContinue}
           />
         )}
-        {phase === "final" && (
+        {game.phase === "final" && (
           <FinalResultsPhase
-            rounds={rounds}
-            onPlayAgain={handlePlayAgain}
+            rounds={game.rounds}
+            onPlayAgain={game.handlePlayAgain}
             onSaveScore={handleSaveScore}
             initialPlayerTag={activePlayerName}
           />
         )}
-        {phase === "highscores" && (
+        {game.phase === "highscores" && (
           <HighScoresPhase
-            buttonLabel={highscoresOrigin === "start" ? "Return" : "Play Again"}
-            onButtonClick={handlePlayAgain}
+            buttonLabel={game.highscoresOrigin === "start" ? "Return" : "Play Again"}
+            onButtonClick={game.handlePlayAgain}
           />
         )}
       </div>
