@@ -25,6 +25,12 @@ describe("StartPhase", () => {
     expect(mockOnStart).toHaveBeenCalledTimes(1);
   });
 
+  it("does not show player name field when no name provided", () => {
+    render(<StartPhase onStart={jest.fn()} />);
+    expect(screen.queryByText(/Player:/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  });
+
   it("applies fade-in class to main container", () => {
     const { container } = render(<StartPhase onStart={jest.fn()} />);
     const div = container.firstChild as HTMLElement;
