@@ -92,4 +92,13 @@ describe("TextInput", () => {
     />);
     expect(screen.getByRole("textbox")).toHaveAttribute("readOnly");
   });
+
+  it("applies name prop to input", () => {
+    render(<TextInput
+      value=""
+      onChange={() => {}}
+      name="start-player"
+    />);
+    expect(screen.getByRole("textbox")).toHaveAttribute("name", "start-player");
+  });
 });

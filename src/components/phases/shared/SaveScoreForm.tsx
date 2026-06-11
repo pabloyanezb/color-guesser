@@ -32,6 +32,7 @@ export function SaveScoreForm({
         <TextInput
           value={playerTag}
           onChange={onPlayerTagChange}
+          name="score-player"
           transform={normalizePlayerTag}
           maxLength={PLAYER_TAG_MAX_LENGTH}
           label="Save your score?"
