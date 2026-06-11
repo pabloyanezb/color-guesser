@@ -17,6 +17,7 @@ interface TextInputProps {
   placeholder?: string;
   disabled?: boolean;
   readOnly?: boolean;
+  name?: string;
   onClick?: (e: React.MouseEvent<HTMLInputElement>) => void;
 }
 

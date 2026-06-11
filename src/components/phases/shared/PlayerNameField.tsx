@@ -66,6 +66,7 @@ export function PlayerNameField({
       >
         <TextInput
           prefix="Player: "
+          name="start-player"
           value={isEditingName ? nameDraft : activePlayerName}
           onChange={setNameDraft}
           transform={normalizePlayerTag}
