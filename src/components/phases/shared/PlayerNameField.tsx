@@ -77,8 +77,8 @@ export function PlayerNameField({
           className="w-min"
           innerClassName="py-2"
           inputClassName={clsx(
-            "bg-transparent text-md font-bold uppercase tracking-widest underline underline-offset-4 w-[5ch] border-0 p-0",
-            !isEditingName && "cursor-pointer",
+            "bg-transparent text-md font-bold uppercase tracking-widest underline underline-offset-4 border-0 p-0",
+            isEditingName ?  "w-[5ch]" : `w-[${activePlayerName.length}ch] cursor-pointer`,
           )}
           readOnly={!isEditingName}
         />

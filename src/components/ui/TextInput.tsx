@@ -44,7 +44,7 @@ export function TextInput({
       )}
       <div className={clsx("flex items-center", innerClassName)}>
         {prefix && (
-          <span className="text-md font-bold uppercase tracking-widest underline underline-offset-4 whitespace-nowrap">
+          <span className="text-md font-bold uppercase tracking-widest underline underline-offset-4 whitespace-pre">
             {prefix}
           </span>
         )}

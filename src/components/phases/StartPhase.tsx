@@ -35,10 +35,12 @@ export function StartPhase({
             PLAY
           </Button>
         </div>
-        <PlayerNameField
-          activePlayerName={activePlayerName}
-          onChangePlayerName={onChangePlayerName}
-        />
+        {activePlayerName && (
+          <PlayerNameField
+            activePlayerName={activePlayerName}
+            onChangePlayerName={onChangePlayerName}
+          />
+        )}
       </div>
     </>
   );
